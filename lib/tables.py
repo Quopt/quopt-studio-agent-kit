@@ -75,6 +75,17 @@ def read(file, table):
         ctx = pipeline.Context(lambda p: local_io.LocalFile(p, file.parent), None, local_path=lambda p: str(file))
         full = mod.params_with_defaults({"path": file.name, **params})
         schema, batches = mod.impl.scan(full, ctx)[:2]
+        if module == "io.excel_source":  # a title above the table: look for the first row that names every column
+            unnamed = lambda sc: sum(bool(re.fullmatch(r"column_\d+", n)) for n in sc.names)  # noqa: E731
+            for row in range(2, 12) if unnamed(schema) else ():
+                try:
+                    other = mod.impl.scan({**full, "header_row": row}, ctx)[:2]
+                except Exception:  # noqa: BLE001 (past the end of the sheet)
+                    break
+                if not unnamed(other[0]):
+                    (schema, batches), params = other, {**params, "header_row": row}
+                    warn.append(f"the names of the columns are in row {row}; the source step below has that setting. Check that the rows above it hold no data, and that the last rows are no totals or notes.")
+                    break
         parts = [pd.DataFrame({n: b[n] for n in schema.names}) for b in batches]
         df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=schema.names)  # noqa: F841 (read by DuckDB)
         for f in schema.fields:
@@ -157,6 +168,8 @@ def links(tables):
                     if key["type"] == "number" and not (same or alike and KEYLIKE.search(key["name"])):
                         continue  # small whole numbers are found everywhere
                     ca, cb = q(col["name"]), q(key["name"])
+                    if key["type"] == "number" and one(f"SELECT count(*) FROM {b['t']} WHERE {cb} <> floor({cb})")[0]:
+                        continue  # an amount is no key
                     hit = one(f"SELECT count(*) FROM (SELECT DISTINCT {ca} v FROM {a['t']} WHERE {ca} IS NOT NULL) x WHERE v IN (SELECT {cb} FROM {b['t']})")[0]
                     if hit / col["different"] < MIN_LINK:
                         continue
