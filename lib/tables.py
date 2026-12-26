@@ -55,11 +55,11 @@ def csv_params(file):
         if not vals:
             continue
         if any(re.fullmatch(r"0\d+", v) for v in vals) and all(re.fullmatch(r"\d+", v) for v in vals):
-            warn.append(f"'{n}' has codes with a zero in front, which are read as numbers: 0123 becomes 123. It still joins to a column that is read the same way; to keep the zeros, put a letter in the file or use Excel with text cells.")
+            warn.append(f"'{n}' has codes with a zero in front, which are read as numbers: 0123 becomes 123. No action is needed when you only join on it and show a name. To show the code itself, build it again with data.compute, or use Excel with text cells.")
         if any("_" in v for v in vals) and all(re.fullmatch(r"\d+(_\d+)*", v) for v in vals):
             warn.append(f"'{n}' has codes such as {next(v for v in vals if '_' in v)}, which are read as numbers without the _. Use a column with the names instead, or put a letter in front in the file.")
         if any("," in v for v in vals) and all(re.fullmatch(r"-?[\d.]*\d(,\d+)?", v) for v in vals):
-            warn.append(f"'{n}' has a decimal comma, so it is read as text. Make it a number with data.compute or data.cast, or save the file with a decimal point.")
+            warn.append(f"'{n}' has a decimal comma, so it is read as text. Make it a number with data.cast (to: number, decimal: ','), or save the file with a decimal point.")
     return ({"delimiter": delimiter} if delimiter != "," else {}), warn
 
 
@@ -86,7 +86,28 @@ def read(file, table):
     return {"module": module, "version": VERSION[module], "params": params}, warn
 
 
-def profile(table, rows):
+DATES = r"^\d{1,2}([-/.])\d{1,2}[-/.]\d{4}$"
+
+
+def written_dates(table, name, filled):
+    """The pattern of dates such as 31-12-2025, their first and last day, and a warning; None for other text."""
+    c = q(name)
+    first, second, year = (f"regexp_extract({c}, '^(\\d+)[-/.](\\d+)[-/.](\\d{{4}})$', {i})::INT" for i in (1, 2, 3))
+    if one(f"SELECT count(*) FROM {table} WHERE regexp_matches({c}, '{DATES}')")[0] < filled:
+        return None
+    hi1, hi2 = one(f"SELECT max({first}), max({second}) FROM {table} WHERE {c} IS NOT NULL")
+    if hi1 > 12 and hi2 > 12:
+        return None
+    sep = re.search(r"[-/.]", one(f"SELECT min({c}) FROM {table}")[0])[0]
+    us = hi2 > 12
+    day, month = (second, first) if us else (first, second)
+    lo, hi = one(f"SELECT min(d), max(d) FROM (SELECT printf('%04d-%02d-%02d', {year}, {month}, {day}) d FROM {table} WHERE {c} IS NOT NULL)")
+    fmt = sep.join(["%m", "%d", "%Y"] if us else ["%d", "%m", "%Y"])
+    doubt = " No day is above 12, so check whether the day or the month comes first." if hi1 <= 12 and hi2 <= 12 else ""
+    return lo, hi, f"'{name}' has dates written as {fmt.replace('%d', 'dd').replace('%m', 'mm').replace('%Y', 'yyyy')}, which sort and filter wrongly as text. Use data.cast with to: \"date\" and date_format: \"{fmt}\".{doubt}"
+
+
+def profile(table, rows, warn):
     out = []
     for name, kind, *_ in con.execute(f"DESCRIBE {table}").fetchall():
         c = q(name)
@@ -96,6 +117,12 @@ def profile(table, rows):
         if text and filled:
             if one(f"SELECT count(*) FROM {table} WHERE {c} IS NOT NULL AND NOT regexp_matches({c}, '^\\d{{4}}-\\d{{2}}(-\\d{{2}})?([ T].*)?$')")[0] == 0:
                 col["type"] = "text (date)"
+            elif found := written_dates(table, name, filled):
+                col["type"], (lo, hi, w) = "text (date)", found
+                warn.append(w)
+            elif one(f"SELECT count(*) FROM {table} WHERE regexp_matches({c}, '^-?[\\d.]*\\d,\\d+$')")[0] and one(f"SELECT count(*) FROM {table} WHERE {c} IS NOT NULL AND NOT regexp_matches({c}, '^-?[\\d.]*\\d(,\\d+)?$')")[0] == 0:
+                col["type"] = "text (number)"
+                lo, hi = (str(v) for v in one(f"SELECT min(n), max(n) FROM (SELECT replace(replace({c}, '.', ''), ',', '.')::DOUBLE n FROM {table} WHERE {c} IS NOT NULL)"))
         if col["type"] != "text" and filled:
             col["from"], col["to"] = lo.removesuffix(".0"), hi.removesuffix(".0")
         if distinct and distinct <= 12:
@@ -121,13 +148,13 @@ def links(tables):
         for b in tables:
             if a is b:
                 continue
-            for key in (c for c in b["columns"] if c["unique"] and c["type"] != "number" or c["unique"] and KEYLIKE.search(c["name"])):
+            for key in (c for c in b["columns"] if c["unique"]):
                 for col in a["columns"]:
                     if col["type"] != key["type"] or not col["different"]:
                         continue
                     same = col["name"].lower() == key["name"].lower()
                     alike = same or bool((words(col["name"]) - {"id", "nr", "code", "no", "key"}) & (words(key["name"]) | words(b["name"]) | {w.rstrip("s") for w in words(b["name"])}))
-                    if key["type"] == "number" and not alike:
+                    if key["type"] == "number" and not (same or alike and KEYLIKE.search(key["name"])):
                         continue  # small whole numbers are found everywhere
                     ca, cb = q(col["name"]), q(key["name"])
                     hit = one(f"SELECT count(*) FROM (SELECT DISTINCT {ca} v FROM {a['t']} WHERE {ca} IS NOT NULL) x WHERE v IN (SELECT {cb} FROM {b['t']})")[0]
@@ -160,7 +187,7 @@ def main():
             errors.append(f"{file.name}: {e}")
             continue
         rows = one(f"SELECT count(*) FROM t{i}")[0]
-        cols = profile(f"t{i}", rows)
+        cols = profile(f"t{i}", rows, warn)
         double = rows - one(f"SELECT count(*) FROM (SELECT DISTINCT * FROM t{i})")[0]
         if double:
             warn.append(f"{double} rows are an exact copy of another row")
@@ -171,7 +198,8 @@ def main():
                        "keys": [c["name"] for c in cols if c["unique"] and c["type"] != "number" or c["unique"] and KEYLIKE.search(c["name"])],
                        "columns": cols, "warnings": warn, "step": step})
     out = {"tables": tables, "links": links(tables), "errors": errors}
-    for t in tables:
+    for t in tables:  # a number is a key when it is called one, or when another table points to it
+        t["keys"] += [f["to"][1] for f in out["links"] if f["to"][0] == t["name"] and f["to"][1] not in t["keys"]]
         del t["t"]
     print(json.dumps(out, ensure_ascii=False))
 

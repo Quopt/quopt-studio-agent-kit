@@ -18,3 +18,7 @@ Nothing made by others is added before its licence is checked. Allowed for code:
 ## Before you open a pull request
 
 Run `node test.mjs`. It checks and runs the templates, and it needs internet.
+
+## A new version of Quopt Studio
+
+`studio.json` names the commit of [quopt-studio](https://github.com/Quopt/quopt-studio) that the kit uses. To move to a newer one: change `commit`, run `node qs.mjs setup` and `node test.mjs`, and run the example models. Use a version that is live on https://studio.quopt.com, so that a model that runs here also runs there.

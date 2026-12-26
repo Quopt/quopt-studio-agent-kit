@@ -1,6 +1,8 @@
 <!-- Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md. -->
 # Quopt Studio agent kit
 
+*Are you an AI agent? Clone this repository and follow [AGENTS.md](AGENTS.md).*
+
 Let an AI agent make a model for [Quopt Studio](https://studio.quopt.com). You give it a research question, and your own tables if you have them. You get back a `.qs` file that has been checked and run, with a short report.
 
 ## Use it
@@ -21,14 +23,16 @@ The agent needs Node 20.12+, Python 3.11+, git and internet. A chat without thos
 
 - [AGENTS.md](AGENTS.md): the instructions for the agent. `CLAUDE.md` and `SKILL.md` point to it.
 - [FORMAT.md](FORMAT.md): more about the model file.
-- `qs.mjs`: the commands to look at tables, find public data, find step types, and check and run a model. It uses the checks and the compute core of a fixed version of [quopt-studio](https://github.com/Quopt/quopt-studio), named in `studio.json`.
-- `templates/`: two complete models to start from.
+- `qs.mjs`: the commands to look at tables, find public data, find step types, and check, run and look at a model. It uses the checks and the compute core of a fixed version of [quopt-studio](https://github.com/Quopt/quopt-studio), named in `studio.json`.
+- `templates/`: four complete models to start from.
 
 ## Privacy
 
 This kit runs on your own computer or in the environment of your AI agent. Quopt receives nothing: not your tables, not your question and not the model. The kit contacts GitHub and the Python package index during setup, and the institutes whose public figures the model uses.
 
 Your AI provider may receive your data, because the agent reads your files. Check its terms before you use personal or confidential data, and prefer anonymised data or a small made-up sample. A `.qs` file can contain your tables, so whoever gets the file can read them.
+
+An agent that works on your own computer can use the kit with `--private`: it then sees the names of the columns, the counts and the outcome, but not the rows.
 
 You are responsible for the data you use and for what your AI provider does with it. For personal data that includes the duties of the GDPR.
 

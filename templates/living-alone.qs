@@ -125,7 +125,17 @@
             "aged_65_pct"
           ],
           "type": "lines",
-          "title": "One-person households (% of households) and people aged 65 or older (% of people)"
+          "title": "One-person households (% of households) and people aged 65 or older (% of people)",
+          "names": [
+            {
+              "column": "one_person_pct",
+              "name": "one-person households"
+            },
+            {
+              "column": "aged_65_pct",
+              "name": "aged 65 or older"
+            }
+          ]
         }
       }
     ]

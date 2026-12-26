@@ -127,20 +127,45 @@
         }
       },
       {
+        "id": "countries",
+        "module": "data.filter",
+        "version": "1.0.1",
+        "title": "Without the total",
+        "inputs": {
+          "data": "per_country.data"
+        },
+        "params": {
+          "where": [
+            {
+              "column": "country",
+              "op": "!=",
+              "value": "All"
+            }
+          ],
+          "columns": []
+        }
+      },
+      {
         "id": "chart",
         "module": "viz.chart",
         "version": "1.0.0",
         "title": "Not paid in full, per country",
         "inputs": {
-          "data": "per_country.data"
+          "data": "countries.data"
         },
         "params": {
           "x": "country",
           "primary": [
             "not_paid_pct"
           ],
-          "type": "bar",
-          "title": "Orders not paid in full, % of all orders"
+          "type": "column",
+          "title": "Orders not paid in full, % of all orders",
+          "names": [
+            {
+              "column": "not_paid_pct",
+              "name": "not paid in full"
+            }
+          ]
         }
       }
     ]
