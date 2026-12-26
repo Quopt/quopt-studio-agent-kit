@@ -15,7 +15,7 @@ Without tables of your own, the agent looks for public statistics:
 
 > Use https://github.com/Quopt/quopt-studio-agent-kit. Are more people in the Netherlands living alone, and does ageing explain it? Make a .qs file.
 
-Then open the file in [Quopt Studio](https://studio.quopt.com) with *Model > Open model…*. If the model uses your own files, add them on the Data page. They stay in your browser.
+Then open the file in [Quopt Studio](https://studio.quopt.com) with *Model > Open model…*. If the model uses your own files, go to *Data*, click a table and choose *Use a downloaded file*, for each table. They stay in your browser. Press *Run model*, and click *Notebook* to read the story.
 
 The agent needs Node 20.12+, Python 3.11+, git and internet. A chat without those can read the instructions, but cannot test the model.
 

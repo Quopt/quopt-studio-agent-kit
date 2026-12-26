@@ -27,6 +27,8 @@ test("preview: draws the chart", r.code === 0 && readFileSync(path.join(tmp, "p.
 writeFileSync(path.join(tmp, "odd.csv"), "nr;day;amount\n007;31-01-2025;1.234,50\n008;01-02-2025;12,00\n");
 r = qs("tables", path.join(tmp, "odd.csv"));
 test("tables: warns about dates, decimal commas and zeros in front", r.code === 0 && r.out.includes("%d-%m-%Y") && r.out.includes("decimal comma") && r.out.includes("zero in front") && r.out.includes("2025-01-31 .. 2025-02-01"), r.out);
+r = qs("run", "--bogus");
+test("an unknown option: the help text and exit code 2", r.code === 2 && r.out.includes("--bogus") && r.out.includes("node qs.mjs <command>"), r.out);
 r = qs("tables", "--private", path.join(own, "customers.csv"));
 const r2 = qs("run", "--private", path.join(own, "orders-not-paid.qs"));
 test("--private: no values from the rows", r.code === 0 && r2.code === 0 && r.out.includes("customer_id") && !/C0\d\d/.test(r.out) && !/O0\d\d/.test(r2.out), r.out + r2.out);

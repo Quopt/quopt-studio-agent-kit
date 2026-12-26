@@ -33,11 +33,13 @@ const HELP = `node qs.mjs <command>
   --private with tables and run: no values from the rows, only names, types, counts and the story
   --json on any command gives the full answer as JSON. Exit code 0: fine, 1: a problem, 2: wrong use.`;
 
-const { values: opt, positionals } = parseArgs({ allowPositionals: true, options: {
+let parsed;
+try { parsed = parseArgs({ allowPositionals: true, options: {
   json: { type: "boolean" }, help: { type: "boolean", short: "h" }, provider: { type: "string" }, var: { type: "string" }, words: { type: "string" },
   start: { type: "string" }, end: { type: "string" }, title: { type: "string" }, data: { type: "string", multiple: true }, step: { type: "string" }, rows: { type: "string" },
   scenario: { type: "string" }, analysis: { type: "string" }, fresh: { type: "boolean" }, "allow-code": { type: "boolean" },
-  freq: { type: "string" }, all: { type: "boolean" }, private: { type: "boolean" }, out: { type: "string" } } });
+  freq: { type: "string" }, all: { type: "boolean" }, private: { type: "boolean" }, out: { type: "string" } } }); } catch (e) { console.error(`${e.message.split(". ")[0]}.\n\n${HELP}`); process.exit(2); }
+const { values: opt, positionals } = parsed;
 const [cmd, ...args] = positionals;
 const n = (x) => Number(x).toLocaleString("en");
 const say = (...x) => console.log(...x);
@@ -111,6 +113,8 @@ const commands = {
         say(`\n${v.id}  ${v.title ?? ""}  (${n(v.total)} codes${v.free ? ", free text" : ""})`);
         const periods = !opt.var && !ws.length && s.periodsOf(v);
         if (periods) { for (const p of periods) say(`  per ${p.name}: ${p.codes[0].id} to ${p.codes.at(-1).id}, ${n(p.codes.length)} codes${p.codes.some((c) => c.status) ? `; provisional: ${p.codes.filter((c) => c.status).map((c) => c.id).slice(0, 6).join(", ")}` : ""}   (source: --start 2015 --end 2024 --freq ${p.name})`); continue; }
+        const years = v.codes.length > most && v.codes.every((c) => /^\d{4}/.test(c.id)); // of a long list of periods: the first and the newest
+        if (years) { const ids = v.codes.map((c) => c.id).sort(); say(`  ${ids.slice(0, 3).join(", ")} ... ${ids.slice(-12).join(", ")}`); continue; }
         for (const c of v.codes.slice(0, most)) say(`  ${c.id}  ${c.title}${c.unit ? ` [${c.unit}]` : ""}${c.status ? ` (${c.status})` : ""}${c.about && (ws.length || v.codes.length <= 12) ? `\n      ${c.about.replace(/\n/g, " ").slice(0, 400)}` : ""}`);
         if (v.codes.length > most) say(`  ... ${n(v.codes.length - most)} more: --var ${v.id}, with --words to narrow`);
       }

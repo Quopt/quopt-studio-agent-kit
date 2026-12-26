@@ -53,7 +53,7 @@ This shows every column as Quopt Studio will read it, possible keys, links betwe
 - **For a percentage,** add up the top and the bottom per group first, then divide. Do not average percentages.
 - **For periods (from, to),** decide what an empty end date means, which periods cross the edge of the year you look at, and which overlap. If a choice changes the answer much, show both.
 - **Show what does not match** with a `data.join` with `how: "anti"`, and name the number in the report.
-- **How the data reach Quopt Studio.** `"source": "upload:orders.csv"` holds only the file name: after opening the model, the person adds the file on the Data page. For at most 5,000 rows, `node qs.mjs embed model.qs orders customers` stores the tables in the `.qs`, so that it opens at once. Everyone who gets that file then gets the data, so do not embed personal or confidential data without asking. Embed made-up data; when in doubt, leave `upload:`. `embed` changes the `.qs` itself; `--out other.qs` keeps the first one, in which the person can still use newer files.
+- **How the data reach Quopt Studio.** `"source": "upload:orders.csv"` holds only the file name: after opening the model, the person adds the file (see "The report", point 5). For at most 5,000 rows, `node qs.mjs embed model.qs orders customers` stores the tables in the `.qs`, so that it opens at once. Everyone who gets that file then gets the data, so do not embed personal or confidential data without asking. Embed made-up data; when in doubt, leave `upload:`. `embed` changes the `.qs` itself; `--out other.qs` keeps the first one, in which the person can still use newer files.
 
 Run with the folder of the files: `node qs.mjs run model.qs --data path/to/tables`.
 
@@ -145,7 +145,7 @@ Give the person the `.qs` file and, in their language, at most a page. Save it a
 2. **The data:** source, period, what one row is, how own tables are linked, and how many rows did not match.
 3. **The choices you made** that could change the answer.
 4. **What is uncertain** or not answered.
-5. **How to open it:** go to https://studio.quopt.com, choose *Model > Open model…* and pick the file, add the own files on the Data page if the model names any, and press *Run*.
+5. **How to open it:** go to https://studio.quopt.com, choose *Model > Open model…* and pick the file, then *Run model*, and click *Notebook* to read the story. If the model names own files (`upload:`), before running: *Data*, click a table, *Use a downloaded file*, and so on for each table. Not *+ Add data*: that adds a second table.
 6. That it was made by an AI, that you ran it with this kit, and that the person should check the result before relying on it.
 
 ## Privacy
