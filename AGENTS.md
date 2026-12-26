@@ -1,0 +1,139 @@
+<!-- Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md. -->
+# Make a Quopt Studio model (.qs) from a question
+
+You are an AI agent. A person gives you a research question, and sometimes their own tables. You give back one `.qs` file that opens and runs in Quopt Studio (https://studio.quopt.com), and a short report. This file is all you need to start.
+
+A `.qs` file is JSON: where the data come from, a pipeline of ready-made steps, and a notebook that tells the answer. You write that JSON. You do not write an analysis in Python and paste its numbers.
+
+## Set up (once)
+
+You need Node 20.12+, Python 3.11+, git and internet. In the folder of this kit:
+
+```
+node qs.mjs setup
+```
+
+This fetches a fixed version of Quopt Studio and its Python packages into `.studio/` (about 0.5 GB). After that, `check` and `run` use the same rules and the same compute core as Quopt Studio itself. `node qs.mjs help` lists all commands. `--json` on any command gives the full answer.
+
+Behind a proxy, set `NODE_USE_ENV_PROXY=1`. If your sandbox blocks a data host, say which one; do not make up data.
+
+## Work in this order
+
+1. **Say the question back in one line**, with what you will measure, for whom and which period. If the question can be read in two ways that give different answers, ask. Otherwise choose, and name the choice in the report.
+2. **Find the data.** Own tables: see below. Public figures: `find`, then `codes`, then `source`, which prints the data entry and the source step to paste, and the first rows.
+3. **Choose steps.** `steps <words>` finds step types, `steps <id>` shows inputs, outputs and every setting. Never guess a module id, a version or a setting.
+4. **Write the `.qs`** in the person's folder, not in this kit. Start from a template: `templates/living-alone.qs` (public figures) or `templates/own-tables/orders-not-paid.qs` (three linked tables).
+5. **`check`, then `run`**, and repair until both succeed. `check` finds wrong ids, settings and links. Only `run` finds wrong column names, empty joins and missing values.
+6. **Check the numbers yourself.** See "Before you hand over".
+7. **Hand over** the `.qs` and the report.
+
+## The person's own tables
+
+```
+node qs.mjs tables customers.csv orders.csv payments.csv
+```
+
+This shows every column as Quopt Studio will read it, possible keys, links between the tables, and reading problems (a decimal comma, codes such as 0123, a wrong encoding). It also prints the data entry and the source step for each table.
+
+- **Read the lines with `!` first.** Repair a problem in the pipeline if you can. If the file itself must change, make a corrected copy and say so. Never change the person's file.
+- **Decide what one row is** in each table, which column is its key, and how the tables link. The links are found from the values, so judge whether they mean the same. Use a description of the data model if the person gave one. Ask only when two readings are both likely and give different answers.
+- **Write that down** in the `description` of each data entry: "One row per order. Key: order_id. Many orders to one customer, on customer_id. amount: euro."
+- **Do not count twice.** Joining orders to payments repeats an order with two payments. Add up the "many" table per key first, then join. Compare a total before and after the join.
+- **Show what does not match** with a `data.join` with `how: "anti"`, and name the number in the report.
+- **How the data reach Quopt Studio.** `"source": "upload:orders.csv"` holds only the file name: after opening the model, the person adds the file on the Data page. For at most 5,000 rows, `node qs.mjs embed model.qs orders customers` stores the tables in the `.qs`, so that it opens at once. Everyone who gets that file then gets the data, so do not embed personal or confidential data without asking.
+
+Run with the folder of the files: `node qs.mjs run model.qs --data path/to/tables`.
+
+## Public figures
+
+```
+node qs.mjs find "house prices"              # 35,000 tables: Eurostat, OECD, ILO, CBS, ECB, World Bank, Our World in Data, ...
+node qs.mjs codes CBS 85773NED               # its variables and codes; --var Perioden --words 2024 to narrow
+node qs.mjs source CBS 85773NED Measure=M001534 --title "Average selling price, CBS (85773NED)"
+node qs.mjs source ESTAT une_rt_a freq=A age=Y15-74 unit=PC_ACT sex=T geo=NL,DE --start 2010
+node qs.mjs source WB SP.DYN.LE00.IN countries=NLD,DEU --start 1990
+```
+
+- Paste the entry as printed. Its `source` address follows from the choice; `check` refuses a changed one.
+- Choose only the codes you need. Watch for totals next to their parts (men, women and total), and for months, quarters and years in one variable.
+- Keep `licence` and `attribution`. Use only data that everyone may use, also commercially.
+- Read the unit. "x 1 000" and "%" are easy to miss.
+- Any other `https://` CSV, JSON or Parquet file can be a `source` too, if its host lets a browser read it (CORS). Prefer the sources above, which are known to work.
+
+## The model file
+
+```json
+{
+  "qs_model": "1.0",
+  "id": "short-name", "title": "The question?", "version": 1,
+  "description": "What the model does, in one or two sentences.",
+  "data": { "orders": { "title": "...", "description": "One row per ...", "source": "upload:orders.csv", "read_only": true } },
+  "pipeline": { "schema_version": "1.0", "id": "short-name", "title": "The question?", "steps": [
+    { "id": "read", "module": "io.csv_source", "version": "1.0.1", "title": "Orders", "params": { "data": "orders" } },
+    { "id": "big", "module": "data.filter", "version": "1.0.1", "title": "Orders above 100 euro",
+      "inputs": { "data": "read.data" }, "params": { "where": [ { "column": "amount", "op": ">", "value": 100 } ] } }
+  ] },
+  "notebook": { "cells": [], "view": { "open": true }, "story": [ { "type": "text", "text": "..." }, { "type": "chart", "step": "chart" } ] }
+}
+```
+
+- Steps run from top to bottom. An input is `"<step id>.<output name>"` of a step above it.
+- Names of data and ids of steps: letters, digits and `_`, not starting with a digit.
+- Give every step a `title` that a reader understands.
+- Everything else (stored tables, variants, scenarios, sliders, a time bar) is in [FORMAT.md](FORMAT.md). Read it when you need it.
+
+### Steps you will use most
+
+| For | Step types |
+|---|---|
+| Reading | `io.csv_source`, `io.excel_source`, `io.parquet_source`, `io.sdmx_source`, `io.embedded_source` |
+| Shaping | `data.filter`, `data.select`, `data.compute`, `data.pivot`, `data.unpivot`, `data.join`, `data.recode`, `data.dates`, `data.sort`, `data.top_n`, `data.sql` |
+| Summing up | `stats.aggregate`, `stats.describe`, `stats.crosstab`, `stats.frequencies` |
+| Testing and explaining | `stats.t_test`, `stats.anova`, `stats.correlation`, `stats.linear_regression`, `stats.logistic_regression` |
+| Predicting | `ts.forecast`, `ml.train`, `ml.evaluate` |
+| Simulating | `sim.system_dynamics`, `sim.discrete_event`, `sim.monte_carlo` |
+| Showing | `viz.chart`, `viz.map`, `viz.table`, `viz.distribution`, `viz.dashboard` |
+
+Prefer several small steps over one long `data.sql`: the person can follow and change them. Use `data.sql` for what no step does. Use `code.python` only when nothing else fits: the person must approve that code before the model runs, and `run` asks for `--allow-code`.
+
+To see how a step type is used, search the 128 example models (https://github.com/Quopt/quopt-studio-examples). Learn from them, but write your own model: they have their own licence, the templates here are free to copy.
+
+### The story: the answer, with live figures
+
+`notebook.story` is what the reader sees first. Never type a result as text. Refer to it, so that it is always the figure of the last run:
+
+```
+Of {{per_country.orders | country = All}} orders, {{per_country.not_paid_pct | country = All | decimals 1 | unit %}} are not paid in full.
+```
+
+`{{step.column | column = value | ...}}` must point to exactly one cell. Options: `decimals 1`, `thousands`, `percent` (times 100), `sign`, `unit euro`, `scenario name`. `column = first` or `last` works too. `run` prints the story with the figures filled in, and names every figure that points to nothing.
+
+A good story has: the answer in the first two sentences, the chart that shows it, what the figures do not show, and `{ "type": "calculation" }`, which lets the reader see the steps. Write it in the language of the person.
+
+## Before you hand over
+
+`run` succeeding does not make the answer right. Look at the output and check:
+
+- **Rows:** does every step keep the number you expect? A join that loses or multiplies rows is the most common mistake.
+- **One number by hand:** work out one result from the source rows, or compare it with a figure the institute publishes.
+- **Empty cells:** are missing values left out, or counted as zero?
+- **Units and scale:** thousands, percent or percentage points, euro of which year.
+- **The chart:** does its type fit, is the title a statement with a unit, and is there no total next to its parts?
+- **The words:** the story says what the figures show, and no more. Two lines that rise together are not a cause. A small group or a short period is named.
+
+If the data cannot answer the question, say so and give the closest question they can answer. Do not stretch.
+
+## The report
+
+Give the person the `.qs` file and, in their language, at most a page:
+
+1. **The answer**, in two or three sentences with the main figures.
+2. **The data:** source, period, what one row is, how own tables are linked, and how many rows did not match.
+3. **The choices you made** that could change the answer.
+4. **What is uncertain** or not answered.
+5. **How to open it:** go to https://studio.quopt.com, choose *Model > Open model…* and pick the file, add the own files on the Data page if the model names any, and press *Run*.
+6. That it was made by an AI, that you ran it with this kit, and that the person should check the result before relying on it.
+
+## Privacy
+
+This kit sends nothing to Quopt. What you read may go to the provider of your AI model. If the tables seem to hold personal or confidential data and the person did not say that this is fine, tell them before you read the rows, and offer this instead: they give you the column names and a small made-up sample, you build the model on that, and they add the real files in Quopt Studio, where they stay in the browser.
