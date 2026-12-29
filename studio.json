@@ -1,6 +1,7 @@
 {
   "comment": "The version of Quopt Studio whose checks, step types and compute core this kit uses. `node qs.mjs setup` fetches exactly this commit.",
+  "version": "1.0.0",
   "repository": "https://github.com/Quopt/quopt-studio",
-  "commit": "5dd93b14bcff9401b0d43e480178a378e166fb57",
+  "commit": "718078761057353ad132705c8034b1f3bd9a717d",
   "examples": "https://github.com/Quopt/quopt-studio-examples"
 }

@@ -56,8 +56,6 @@ def csv_params(file):
             continue
         if any(re.fullmatch(r"0\d+", v) for v in vals) and all(re.fullmatch(r"\d+", v) for v in vals):
             warn.append(f"'{n}' has codes with a zero in front, which are read as numbers: 0123 becomes 123. No action is needed when you only join on it and show a name. To show the code itself, build it again with data.compute, or use Excel with text cells.")
-        if any("_" in v for v in vals) and all(re.fullmatch(r"\d+(_\d+)*", v) for v in vals):
-            warn.append(f"'{n}' has codes such as {next(v for v in vals if '_' in v)}, which are read as numbers without the _. Use a column with the names instead, or put a letter in front in the file.")
         if any("," in v for v in vals) and all(re.fullmatch(r"-?[\d.]*\d(,\d+)?", v) for v in vals):
             warn.append(f"'{n}' has a decimal comma, so it is read as text. Make it a number with data.cast (to: number, decimal: ','), or save the file with a decimal point.")
     return ({"delimiter": delimiter} if delimiter != "," else {}), warn

@@ -27,6 +27,13 @@ test("preview: draws the chart", r.code === 0 && readFileSync(path.join(tmp, "p.
 writeFileSync(path.join(tmp, "odd.csv"), "nr;day;amount\n007;31-01-2025;1.234,50\n008;01-02-2025;12,00\n");
 r = qs("tables", path.join(tmp, "odd.csv"));
 test("tables: warns about dates, decimal commas and zeros in front", r.code === 0 && r.out.includes("%d-%m-%Y") && r.out.includes("decimal comma") && r.out.includes("zero in front") && r.out.includes("2025-01-31 .. 2025-02-01"), r.out);
+writeFileSync(path.join(tmp, "codes.csv"), "code,amount\n1050010_2,5\n1050015,7\n");
+r = qs("tables", "--json", path.join(tmp, "codes.csv"));
+test("tables: codes with an underscore stay text", r.code === 0 && r.out.includes("1050010_2") && /"name":\s*"code",\s*"type":\s*"text"/.test(r.out), r.out);
+r = qs("run", changed("dutch.qs", (m) => { m.notebook.story = [{ type: "text", text: "Van alle bestellingen in deze tabel is {{per_country.not_paid_pct | country = All | decimals 1 | unit %}} niet helemaal betaald. Dat is het deel van het totaal." }]; }), "--data", own);
+test("a Dutch story has Dutch figures", r.code === 0 && r.out.includes("15,5%"), r.out);
+r = qs("check", changed("parked.qs", (m) => { m.data.orders.source = "https://sdmx.ilo.org/rest/data/x#sdmx-csv"; }));
+test("check: warns about a source that Quopt Studio does not use for now", r.out.includes("ILOSTAT gives no figures"), r.out);
 r = qs("run", "--bogus");
 test("an unknown option: the help text and exit code 2", r.code === 2 && r.out.includes("--bogus") && r.out.includes("node qs.mjs <command>"), r.out);
 r = qs("tables", "--private", path.join(own, "customers.csv"));

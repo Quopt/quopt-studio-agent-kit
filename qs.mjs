@@ -134,7 +134,6 @@ const commands = {
     answer({ entry: e, step, rows: lines.filter(Boolean).length - 1, head: lines.slice(0, 6) }, (x) => {
       say(`data entry (put it under "data" with a name of your own):\n${JSON.stringify(e, null, 1)}\n\nsource step:\n${JSON.stringify(step)}\n\n${n(x.rows)} rows. The first:`);
       x.head.forEach((l) => say(`  ${l.slice(0, 220)}`));
-      if (lines.slice(1).some((l) => /(^|,)\d+(_\d+)+(,|$)/.test(l))) say("\n! Some codes look like 1050010_2. Quopt Studio reads such a column as numbers and drops the _. Filter and pivot on the column with the names (<variable>_title) instead.");
     });
   },
 

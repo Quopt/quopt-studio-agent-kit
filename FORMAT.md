@@ -44,7 +44,7 @@ Run one with `node qs.mjs run model.qs --scenario fast_growth`. In a story: `{{r
 
 Sliders and a time bar are easiest to add in Quopt Studio itself; the example `institutes/cbs-work-in-2050.qs` has both.
 
-The figures in a story are written the English way (1,234.5), also in a story in another language. Use `decimals 0`, or name it in the report, when that can be misread.
+The figures in a story follow the language of its text: 1,234.5 in an English story, 1.234,5 in a Dutch one.
 
 ## Several charts on one page
 
@@ -56,7 +56,7 @@ The figures in a story are written the English way (1,234.5), also in a story in
 
 ## Mistakes that are easy to make
 
-- A column of codes with a zero in front (0123) or an underscore (1050010_2) is read as numbers. Use the column with the names.
+- A column of codes with a zero in front (0123) is read as numbers. Use the column with the names.
 - Column names with spaces go between backticks in `data.compute` (`` `Mean income` ``) and between double quotes in `data.sql`.
 - `data.sql` calls its inputs `a`, `b`, `c`, unless `aliases` names them. The inputs are `data`, `data2` up to `data5`.
 - `data.join` calls its inputs `left` and `right`.

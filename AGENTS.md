@@ -1,7 +1,7 @@
 <!-- Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md. -->
 # Make a Quopt Studio model (.qs) from a question
 
-You are an AI agent. A person gives you a research question, and sometimes their own tables. You give back one `.qs` file that opens and runs in Quopt Studio (https://studio.quopt.com), and a short report. This file is all you need to start.
+You are an AI agent. A person gives you a research question, and sometimes their own tables. You give back one `.qs` file that opens and runs in Quopt Studio (https://community.quopt.com), and a short report. This file is all you need to start.
 
 A `.qs` file is JSON: where the data come from, a pipeline of ready-made steps, and a notebook that tells the answer. You write that JSON. You do not write an analysis in Python and paste its numbers.
 
@@ -60,7 +60,7 @@ Run with the folder of the files: `node qs.mjs run model.qs --data path/to/table
 ## Public figures
 
 ```
-node qs.mjs find "house prices"              # 35,000 tables: Eurostat, OECD, ILO, CBS, ECB, World Bank, Our World in Data, ...
+node qs.mjs find "house prices"              # 35,000 tables: Eurostat, OECD, CBS, ECB, World Bank, Our World in Data, ...
 node qs.mjs codes CBS 85773NED               # its variables and codes; --var Perioden --words 2024 to narrow
 node qs.mjs source CBS 85773NED Measure=M001505_2 --start 2011 --end 2025 --freq year --title "House price index, CBS (85773NED)"
 node qs.mjs source ESTAT une_rt_a freq=A age=Y15-74 unit=PC_ACT sex=T geo=NL,DE --start 2010
@@ -110,7 +110,7 @@ node qs.mjs source WB SP.DYN.LE00.IN countries=NLD,DEU --start 1990
 
 Prefer several small steps over one long `data.sql`: the person can follow and change them. Use `data.sql` for what no step does. Use `code.python` only when nothing else fits: the person must approve that code before the model runs, and `run` asks for `--allow-code`.
 
-To see how a step type is used, search the 128 example models (https://github.com/Quopt/quopt-studio-examples). Learn from them, but write your own model: they have their own licence, the templates here are free to copy.
+To see how a step type is used, search the example models (https://github.com/Quopt/quopt-studio-examples). Learn from them, but write your own model: they have their own licence, the templates here are free to copy.
 
 ### The story: the answer, with live figures
 
@@ -145,7 +145,7 @@ Give the person the `.qs` file and, in their language, at most a page. Save it a
 2. **The data:** source, period, what one row is, how own tables are linked, and how many rows did not match.
 3. **The choices you made** that could change the answer.
 4. **What is uncertain** or not answered.
-5. **How to open it:** go to https://studio.quopt.com, choose *Model > Open model…* and pick the file, then *Run model*, and click *Notebook* to read the story. If the model names own files (`upload:`), before running: *Data*, click a table, *Use a downloaded file*, and so on for each table. Not *+ Add data*: that adds a second table.
+5. **How to open it:** go to https://community.quopt.com/app/workspace.html, choose *Model > Open model…* and pick the file, then *Run model*. The model opens on its story (*Notebook*), and the figures appear after the run. If the model names own files (`upload:`), before running: *Data*, click a table, *Use a downloaded file*, and so on for each table. Not *+ Add data*: that adds a second table.
 6. That it was made by an AI, that you ran it with this kit, and that the person should check the result before relying on it.
 
 ## Privacy
