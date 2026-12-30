@@ -105,8 +105,10 @@ node qs.mjs source WB SP.DYN.LE00.IN countries=NLD,DEU --start 1990
 | Summing up | `stats.aggregate`, `stats.describe`, `stats.crosstab`, `stats.frequencies`, `stats.index` |
 | Testing and explaining | `stats.t_test`, `stats.anova`, `stats.correlation`, `stats.linear_regression`, `stats.logistic_regression` |
 | Predicting | `ts.forecast`, `ml.train`, `ml.evaluate` |
-| Simulating | `sim.system_dynamics`, `sim.discrete_event`, `sim.monte_carlo` |
-| Showing | `viz.chart`, `viz.map`, `viz.distribution`, `viz.dashboard` |
+| Simulating | `sim.system_dynamics`, `sim.discrete_event`, `sim.monte_carlo`, `sim.cases_and_checks`\*, `sim.water_over_land`\* |
+| Showing | `viz.chart`, `viz.map`, `viz.distribution`, `viz.dashboard`, `viz.kanban`\* |
+
+\* Newer than version 1.0.1: a Quopt Studio without these steps cannot run the model. Use them only when the question needs them, and say in the report that the person needs a version that lists them under *Help > What's new*.
 
 Prefer several small steps over one long `data.sql`: the person can follow and change them. Use `data.sql` for what no step does. Use `code.python` only when nothing else fits: the person must approve that code before the model runs, and `run` asks for `--allow-code`.
 
