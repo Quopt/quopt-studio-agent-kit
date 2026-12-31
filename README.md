@@ -3,7 +3,7 @@
 
 *Are you an AI agent? Clone this repository and follow [AGENTS.md](AGENTS.md).*
 
-Let an AI agent make a model for [Quopt Studio](https://community.quopt.com). You give it a research question, and your own tables if you have them. You get back a `.qs` file that has been checked and run, with a short report.
+Let an AI agent make a model for [Quopt Studio](https://open.quopt.com). You give it a research question, and your own tables if you have them. You get back a `.qs` file that has been checked and run, with a short report.
 
 ## Use it
 
@@ -15,7 +15,7 @@ Without tables of your own, the agent looks for public statistics:
 
 > Use https://github.com/Quopt/quopt-studio-agent-kit. Are more people in the Netherlands living alone, and does ageing explain it? Make a .qs file.
 
-Then open the file in [Quopt Studio](https://community.quopt.com) with *Model > Open model…*. If the model uses your own files, go to *Data*, click a table and choose *Use a downloaded file*, for each table. They stay in your browser. Press *Run model*: the story then shows its figures.
+Then open the file in [Quopt Studio](https://open.quopt.com) with *Model > Open model…*. If the model uses your own files, go to *Data*, click a table and choose *Use a downloaded file*, for each table. They stay in your browser. Press *Run model*: the story then shows its figures.
 
 The agent needs Node 20.12+, Python 3.11+, git and internet. A chat without those can read the instructions, but cannot test the model.
 

@@ -1,7 +1,7 @@
 <!-- Copyright (C) 2026 Quopt IT Services B.V. SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Quopt-Commercial. Dual licensed: AGPL-3.0 or a commercial licence, see LICENSING.md. -->
 # Make a Quopt Studio model (.qs) from a question
 
-You are an AI agent. A person gives you a research question, and sometimes their own tables. You give back one `.qs` file that opens and runs in Quopt Studio (https://community.quopt.com), and a short report. This file is all you need to start.
+You are an AI agent. A person gives you a research question, and sometimes their own tables. You give back one `.qs` file that opens and runs in Quopt Studio (https://open.quopt.com), and a short report. This file is all you need to start.
 
 A `.qs` file is JSON: where the data come from, a pipeline of ready-made steps, and a notebook that tells the answer. You write that JSON. You do not write an analysis in Python and paste its numbers.
 
@@ -147,7 +147,7 @@ Give the person the `.qs` file and, in their language, at most a page. Save it a
 2. **The data:** source, period, what one row is, how own tables are linked, and how many rows did not match.
 3. **The choices you made** that could change the answer.
 4. **What is uncertain** or not answered.
-5. **How to open it:** go to https://community.quopt.com/app/workspace.html, choose *Model > Open model…* and pick the file, then *Run model*. The model opens on its story (*Notebook*), and the figures appear after the run. If the model names own files (`upload:`), before running: *Data*, click a table, *Use a downloaded file*, and so on for each table. Not *+ Add data*: that adds a second table.
+5. **How to open it:** go to https://open.quopt.com/app/workspace.html, choose *Model > Open model…* and pick the file, then *Run model*. The model opens on its story (*Notebook*), and the figures appear after the run. If the model names own files (`upload:`), before running: *Data*, click a table, *Use a downloaded file*, and so on for each table. Not *+ Add data*: that adds a second table.
 6. That it was made by an AI, that you ran it with this kit, and that the person should check the result before relying on it.
 
 ## Privacy

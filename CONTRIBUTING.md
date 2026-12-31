@@ -21,4 +21,4 @@ Run `node test.mjs`. It checks and runs the templates, and it needs internet.
 
 ## A new version of Quopt Studio
 
-`studio.json` names the commit of [quopt-studio](https://github.com/Quopt/quopt-studio) that the kit uses. To move to a newer one: change `commit` and `version`, run `node qs.mjs setup` and `node test.mjs`, and run the example models. Use a released version (a tag) that is live on https://community.quopt.com, so that a model that runs here also runs there.
+`studio.json` names the commit of [quopt-studio](https://github.com/Quopt/quopt-studio) that the kit uses. To move to a newer one: change `commit` and `version`, run `node qs.mjs setup` and `node test.mjs`, and run the example models. Use a released version (a tag) that is live on https://open.quopt.com, so that a model that runs here also runs there.
