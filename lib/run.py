@@ -10,14 +10,14 @@ import pathlib
 import sys
 
 HOME = pathlib.Path(__file__).resolve().parents[1] / ".studio"
-MODULES = HOME / "app" / "python" / "modules"
-sys.path[:0] = [str(HOME / "app" / "python"), str(MODULES)]
+STEPS = HOME / "app" / "steps"  # one folder per step type; the registry makes their code importable
+sys.path[:0] = [str(HOME / "app" / "python")]
 
 from qstudio import local_io, pipeline  # noqa: E402
 from qstudio.registry import Registry  # noqa: E402
 
 wf = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
-reg = Registry.from_dir(MODULES)
+reg = Registry.from_dir(STEPS)
 if sys.argv[1] == "validate":
     print(json.dumps({"errors": pipeline.validate(wf, reg)}))
     sys.exit()

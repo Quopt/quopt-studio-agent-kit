@@ -15,13 +15,13 @@ import duckdb
 import pandas as pd
 
 HOME = pathlib.Path(__file__).resolve().parents[1] / ".studio"
-MODULES = HOME / "app" / "python" / "modules"
-sys.path[:0] = [str(HOME / "app" / "python"), str(MODULES)]
+STEPS = HOME / "app" / "steps"  # one folder per step type; the registry makes their code importable
+sys.path[:0] = [str(HOME / "app" / "python")]
 
 from qstudio import local_io, pipeline  # noqa: E402
 from qstudio.registry import Registry  # noqa: E402
 
-REG = Registry.from_dir(MODULES)
+REG = Registry.from_dir(STEPS)
 VERSION = {d["id"]: d["version"] for d in REG.catalog()}
 MIN_LINK = 0.5  # a link is named when at least half of the different values are found in the other table
 SOURCE = {".csv": "io.csv_source", ".txt": "io.csv_source", ".xlsx": "io.excel_source", ".parquet": "io.parquet_source",

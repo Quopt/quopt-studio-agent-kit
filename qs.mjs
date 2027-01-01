@@ -55,7 +55,7 @@ function grid(names, rows) {
 // A step type in short: what goes in and out, and one line per setting.
 function describe(d) {
   const kind = (p) => (p.enum ? p.enum.map((e) => JSON.stringify(e)).join(" | ") : p.type === "array" ? `[${p.items ? kind(p.items) : "any"}]` : p.type === "object" && p.properties ? `{${Object.entries(p.properties).map(([k, v]) => `${k}${p.required?.includes(k) ? "" : "?"}: ${kind(v)}`).join(", ")}}` : p.oneOf || p.anyOf ? (p.oneOf ?? p.anyOf).map(kind).join(" or ") : [p.type ?? "any"].flat().join(" or "));
-  const port = (l) => (l ?? []).map((x) => `${x.name}${x.optional || x.required === false ? "?" : ""}`).join(", ") || "none", page = d.file.replace(/\.json$/, ".md");
+  const port = (l) => (l ?? []).map((x) => `${x.name}${x.optional || x.required === false ? "?" : ""}`).join(", ") || "none", page = path.join(path.dirname(d.file), "help.md");
   say(`\n${d.id}  version ${d.version}  ${d.title}\n${d.description}\n  inputs: ${port(d.inputs)}   outputs: ${port(d.outputs)}   (* must be given)`);
   for (const [k, p] of Object.entries(d.params?.properties ?? {})) say(`  ${k}${d.params.required?.includes(k) ? "*" : ""}: ${kind(p)}${p.default !== undefined && p.default !== "" && JSON.stringify(p.default) !== "[]" ? ` = ${JSON.stringify(p.default)}` : ""}${p.description ? `\n      ${p.description.replace(/\s+/g, " ").slice(0, 330)}` : ""}`);
   if (fs.existsSync(page)) say(`  explanation with an example: ${path.relative(process.cwd(), page)}`);
@@ -140,7 +140,7 @@ const commands = {
   async steps() {
     const defs = stepTypes(), some = args.map((a) => defs.find((d) => d.id === a));
     if (args.length && some.every(Boolean)) {
-      const clean = some.map(({ file, _copyright, schema_version, implementation, aliases, ...d }) => d);
+      const clean = some.map(({ file, _copyright, schema_version, implementation, aliases, app, ...d }) => d);
       return answer(clean.length > 1 ? clean : clean[0], () => some.forEach(describe));
     }
     if (args.some((a) => /^[a-z]+\.[a-z_0-9]+$/.test(a))) throw new Problem(`No step type ${args.filter((a, i) => !some[i]).map((a) => `'${a}'`).join(", ")}. Look for it by words.`);
