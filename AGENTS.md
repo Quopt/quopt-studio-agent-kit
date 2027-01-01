@@ -93,7 +93,7 @@ node qs.mjs source WB SP.DYN.LE00.IN countries=NLD,DEU --start 1990
 
 - Steps run from top to bottom. An input is `"<step id>.<output name>"` of a step above it.
 - Names of data and ids of steps: letters, digits and `_`, not starting with a digit.
-- Give every step a `title` that a reader understands.
+- Give every step a `title` that says what is in its table, in words a reader understands. The AI assistant in Quopt Studio finds figures by these titles and by the names of the columns. Start the title of a table that only feeds a chart with `Chart only:`; the assistant then leaves it out (from version 1.1.0). More in [Make your model easy for the AI assistant](https://github.com/Quopt/quopt-studio/blob/main/MODEL_FOR_AI.md).
 - Everything else (stored tables, variants, scenarios, sliders, a time bar) is in [FORMAT.md](FORMAT.md). Read it when you need it.
 
 ### Steps you will use most
@@ -108,7 +108,7 @@ node qs.mjs source WB SP.DYN.LE00.IN countries=NLD,DEU --start 1990
 | Simulating | `sim.system_dynamics`, `sim.discrete_event`, `sim.monte_carlo`, `sim.cases_and_checks`\*, `sim.water_over_land`\* |
 | Showing | `viz.chart`, `viz.map`, `viz.distribution`, `viz.dashboard`, `viz.kanban`\* |
 
-\* Newer than version 1.0.1: a Quopt Studio without these steps cannot run the model. Use them only when the question needs them, and say in the report that the person needs a version that lists them under *Help > What's new*.
+\* New in version 1.1.0, which is on https://open.quopt.com. An older Quopt Studio, for example on a server of the person's own organisation, cannot run the model. Use them only when the question needs them, and say in the report that the person needs version 1.1.0 or newer.
 
 Prefer several small steps over one long `data.sql`: the person can follow and change them. Use `data.sql` for what no step does. Use `code.python` only when nothing else fits: the person must approve that code before the model runs, and `run` asks for `--allow-code`.
 
